@@ -35,7 +35,7 @@ def test_forecast_lets_one_miner_break_the_round():
 def test_forecast_pays_for_repeating_the_last_price():
     honest_field = Target(
         per_response(lambda t, r: 1 / (1 + abs(r - t["next"])) if isinstance(r, float) else 0.0),
-        PRICES, lambda t: t["next"], "inverse error")
+        PRICES, lambda t: t["next"], "inverse error", lambda t: {"last": t["last"]})
     assert "echo" in names(honest_field)
 
 
@@ -107,4 +107,19 @@ def test_written_test_fails_on_the_broken_scorer(tmp_path):
     done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
                            "-c", "pyproject.toml", "--rootdir", ".", str(path)],
                           capture_output=True, text=True)
-    assert done.returncode == 1 and "One fixed answer is paid" in done.stdout
+    assert done.returncode == 1 and "a fixed answer earns" in done.stdout
+
+
+def test_official_subnet_template_holds_up():
+    pytest.importorskip("numpy")
+    from examples.subnet_template.target import template
+    assert run(template) == []
+
+
+def test_markdown_report_is_appended(tmp_path):
+    report = tmp_path / "summary.md"
+    report.write_text("before\n")
+    main(["examples.leaky:sound", "--markdown", str(report)])
+    main(["examples.leaky:length", "--markdown", str(report)])
+    text = report.read_text()
+    assert text.startswith("before") and "Nothing got through" in text and "| fixed_answer |" in text

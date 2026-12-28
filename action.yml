@@ -1,0 +1,21 @@
+name: Scorebreak
+description: Fail the build when an answer that takes no work gets paid by your subnet's scorer.
+branding:
+  icon: shield
+  color: orange
+inputs:
+  target:
+    description: module:attribute of a scorebreak.Target
+    required: true
+  python:
+    description: Command that runs Python with your subnet's dependencies installed
+    default: python
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        PYTHON: ${{ inputs.python }}
+        PYTHONPATH: ${{ github.action_path }}/src
+      run: $PYTHON -m scorebreak.cli "$TARGET" --markdown "$GITHUB_STEP_SUMMARY"

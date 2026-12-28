@@ -5,7 +5,32 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.14"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv run pytest -q
+      - run: uv run --python ${{ matrix.python }} pytest -q
+  ocr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --group ocr
+      - run: uv run --no-sync pytest -q tests/test_ocr_subnet.py
+      - name: Show each step of the repair
+        run: |
+          for step in target:ocr repaired:step1 repaired:step2 repaired:step3; do
+            time uv run --no-sync scorebreak "examples.ocr_subnet.$step" | cut -c1-300 || true
+          done
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: ./
+        with:
+          target: examples.leaky:sound

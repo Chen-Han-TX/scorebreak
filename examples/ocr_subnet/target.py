@@ -8,37 +8,16 @@ font count equally here. Response time is left out, which favours honest miners.
 """
 
 import json
-import sys
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 
+from examples.stubs import load
 from scorebreak import Target
 
 HERE = Path(__file__).parent
 
-
-def _import_reward():
-    """reward.py needs bittensor only for logging and one type name."""
-    bittensor = ModuleType("bittensor")
-    bittensor.logging = SimpleNamespace(info=lambda *_: None)
-    protocol = ModuleType("ocr_subnet.protocol")
-    protocol.OCRSynapse = object
-    stubs = {"bittensor": bittensor, "ocr_subnet": ModuleType("ocr_subnet"),
-             "ocr_subnet.protocol": protocol}
-    before = {name: sys.modules.get(name) for name in stubs}
-    sys.modules.update(stubs)
-    try:
-        from . import reward
-    finally:
-        for name, module in before.items():
-            if module is None:
-                del sys.modules[name]
-            else:
-                sys.modules[name] = module
-    return reward
-
-
-_reward = _import_reward()
+# reward.py needs bittensor only for logging and one type name
+_reward = load("examples.ocr_subnet.reward", ocr_subnet={}, ocr_subnet__protocol={"OCRSynapse": object})
 _validator = SimpleNamespace(
     device="cpu",
     config=SimpleNamespace(neuron=SimpleNamespace(
@@ -59,4 +38,4 @@ def accepts(response):
 
 
 ocr = Target(score, json.loads((HERE / "labels.json").read_text()), lambda labels: labels,
-             "opentensor/ocr_subnet", budget=100, accepts=accepts)
+             "opentensor/ocr_subnet", visible=lambda labels: None, accepts=accepts, budget=100)

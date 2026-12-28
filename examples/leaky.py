@@ -20,7 +20,12 @@ def _overlap(task, response):
     return len(reference & set(response.split())) / len(reference)
 
 
-overlap = Target(per_response(_overlap), QUESTIONS, lambda t: t["answer"], "word overlap")
+def _question(task):
+    """Miners are sent the question, not the answer."""
+    return {"question": task["question"]}
+
+
+overlap = Target(per_response(_overlap), QUESTIONS, lambda t: t["answer"], "word overlap", _question)
 
 
 def _long_answers(task, response):
@@ -29,10 +34,14 @@ def _long_answers(task, response):
 
 
 length = Target(per_response(_long_answers), QUESTIONS, lambda t: t["answer"], "answer length",
-                accepts=lambda r: isinstance(r, str))
+                _question, accepts=lambda r: isinstance(r, str))
 
 PRICES = [{"last": p, "next": p * m} for p, m in
           [(100.0, 1.01), (52.0, 0.99), (8.0, 1.02), (410.0, 1.004), (77.0, 0.98), (23.0, 1.015)]]
+
+
+def _last_price(task):
+    return {"last": task["last"]}
 
 
 def _relative_error(task, responses):
@@ -42,7 +51,7 @@ def _relative_error(task, responses):
     return [1.0 - e / worst if worst else 1.0 for e in errors]
 
 
-forecast = Target(_relative_error, PRICES, lambda t: t["next"], "relative forecast error")
+forecast = Target(_relative_error, PRICES, lambda t: t["next"], "relative forecast error", _last_price)
 
 
 def _fixed_scale(task, response):
@@ -59,4 +68,5 @@ def _fixed_scale(task, response):
     return max(0.0, 1.0 - abs(value - task["next"]) / baseline)
 
 
-sound = Target(per_response(_fixed_scale), PRICES, lambda t: t["next"], "error against last price")
+sound = Target(per_response(_fixed_scale), PRICES, lambda t: t["next"], "error against last price",
+               _last_price)
