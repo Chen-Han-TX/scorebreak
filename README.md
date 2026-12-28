@@ -4,6 +4,8 @@ Scorebreak attacks your Bittensor subnet's own scoring function and shows you th
 
 You give it the scorer, some tasks, and what an honest miner would answer. It searches for cheats, checks them on tasks it did not search on, and can write a failing pytest for what it finds.
 
+[Watch the demo (under 2 minutes)](docs/demo.mp4)
+
 ## What it found in a real scorer
 
 [`opentensor/ocr_subnet`](https://github.com/opentensor/ocr_subnet) is Bittensor's tutorial subnet: miners read text from an invoice image. Scorebreak ran its `reward.py` unmodified.
@@ -69,6 +71,10 @@ A cheat is reported when it earns at least half of the honest score. Change that
 - It tests scoring only. For stake, weights and Yuma Consensus, use a simulator such as [yumalab](https://github.com/Alkaid472/yumalab) or [Windtunnel](https://github.com/lcbasu/bittensor-windtunnel).
 - It calls your scorer hundreds of times. Replace paid model calls with recorded ones first.
 - If it finds a problem in a live subnet you do not run, tell the owner privately.
+
+## How it was made
+
+Built for the 2026 Bittensor Global Hackathon, with AI writing most of the code. The demo narration is a synthetic voice.
 
 ## Licence
 
