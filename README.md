@@ -4,7 +4,7 @@ Scorebreak attacks your Bittensor subnet's own scoring function and shows you th
 
 You give it the scorer, some tasks, and what an honest miner would answer. It searches for cheats and checks them on tasks it did not search on. It can then write a pytest that replays what it found, and it has two ready-made repairs.
 
-[Watch the demo (under 2 minutes)](docs/demo.mp4)
+[Watch the demo (about 2 minutes)](docs/demo.mp4)
 
 ## What it found in a real scorer
 
